@@ -143,7 +143,7 @@ export default function LibraryScreen() {
           <Chip label="Unfiled" selected={listId === 'unfiled'} onPress={() => setListId('unfiled')} />
           {allLists.map((list) => <Chip key={list.id} label={list.name} selected={listId === list.id} onPress={() => setListId(list.id)} />)}
         </ScrollView>
-        {entries.isError && visible.length > 0 ? <Notice title="Could not refresh your library" message={'Showing the titles loaded earlier. ' + getErrorMessage(entries.error)} tone="error" actionLabel="Try again" onAction={refresh} /> : null}
+        {entries.isError && allEntries.length > 0 ? <Notice title="Could not refresh your library" message={'Showing the titles loaded earlier. ' + getErrorMessage(entries.error)} tone="error" actionLabel={entries.isFetching ? undefined : 'Try again'} onAction={refresh} /> : null}
         {lists.isError ? <Notice title="Lists could not load" message={getErrorMessage(lists.error)} tone="error" actionLabel="Retry lists" onAction={() => void lists.refetch()} /> : null}
         {error ? <Notice title="Change not saved" message={error} tone="error" /> : null}
         {notice ? <Text accessibilityLiveRegion="polite" style={styles.success}>{notice}</Text> : null}
@@ -155,7 +155,7 @@ export default function LibraryScreen() {
     <ScreenEnter><FlatList data={connection.isConfigured ? visible : []} keyExtractor={(item) => item.id}
     contentContainerStyle={styles.content} ListHeaderComponent={header} ItemSeparatorComponent={() => <View style={{ height: 14 }} />}
     refreshControl={connection.isConfigured ? <RefreshControl refreshing={entries.isRefetching || lists.isRefetching} onRefresh={refresh} tintColor={colors.accent} /> : undefined}
-    ListEmptyComponent={connection.isConfigured ? entries.isPending ? <ActivityIndicator color={colors.accent} style={{ padding: 36 }} /> : entries.isError ?
+    ListEmptyComponent={connection.isConfigured ? entries.isPending ? <ActivityIndicator color={colors.accent} style={{ padding: 36 }} /> : entries.isError && !allEntries.length ?
     <View style={styles.errorStack}><Notice title="Could not load your library" message={getErrorMessage(entries.error)} tone="error" actionLabel="Try again" onAction={refresh} />
           <Button label="Check connection settings" variant="secondary" icon="options-outline" onPress={() => router.push('/connection')} /></View> :
     <View style={styles.empty}><EmptyArt />
