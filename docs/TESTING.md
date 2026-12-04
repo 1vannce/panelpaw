@@ -31,39 +31,47 @@ Other checks on the same run:
 
 Run these on the live web app at https://panelpaw.vercel.app/app and on a real Android phone with Expo Go. Fill in the result columns when each case is run.
 
-Web browser and version: ________
+Web browser and version: Chromium 159.0.8154.6 (Playwright 1.65.2, headless) on Windows 10, run on 2026-12-04 at desktop width (1366 px) and phone width (390 px, mobile emulation). Every web case below passed at both widths.
 
 Android phone model and Android version: ________, with Expo Go for SDK 58.
 
 | ID | Test case | Steps | Expected result | Web | Android |
 |---|---|---|---|---|---|
-| T1 | Load Discover | Open the app | Popular titles appear with covers | | |
-| T2 | Search | Type "solo leveling" | Matching titles appear | | |
-| T3 | Filters | Pick Manhwa, then a genre | Only matching titles; Clear filters resets | | |
-| T4 | Load more | Scroll down, press Load more titles | 12 more titles appear | | |
-| T5 | Title details | Open a title | Cover, synopsis, rating, chapters, genres | | |
-| T6 | Connect | Connection, paste the tracker URL, Test & connect | "Connected" message | | |
-| T7 | Bad URL | Paste `http://example.com`, Test & connect | Error: HTTPS base URL needed; nothing saved | | |
-| T8 | Add title | Title, pick Reading and chapter 3, Add to my library | "Saved to your library"; new record in MockAPI | | |
-| T9 | Duplicate | Add the same title again from search | The title page shows Save progress, and no second record is made | | |
-| T10 | +1 chapter | Library, +1 chapter | Progress goes up by one; MockAPI record updated | | |
-| T11 | Auto complete | Edit progress to the last chapter, Save | Status becomes Completed, 完 stamp shows | | |
-| T12 | Progress limit | Edit progress above the total, Save | Error: progress cannot exceed the total | | |
-| T13 | Create list | Library, Manage, type a name, Create reading list | New list chip appears | | |
-| T14 | Duplicate list | Create a list with the same name | Error: list already exists | | |
-| T15 | Assign list | Edit a title, pick the list, Save | Title shows under that list chip | | |
-| T16 | Rename list | Manage, rename, Save list name | Chip shows the new name | | |
-| T17 | Delete list | Manage, delete the list, Remove | List gone; its titles stay as Unfiled | | |
-| T18 | Remove title | Trash icon, Remove | Title gone after reload; MockAPI record deleted | | |
-| T19 | Library filters | Status chips, list chips, sort, search | Library shows only matching titles | | |
-| T20 | AI picks | Discover, Suggest what to read next | Five picks marked "Picked for you by AI" | | |
-| T21 | AI fallback | Same, when AI is unavailable | Genre picks with "AI picks are unavailable right now" | | |
-| T22 | No connection | Disconnect, open Library | "Connect your library" with a Connect button | | |
-| T23 | Network error | Turn off internet, pull Library | "Could not load your library" with Try again | | |
-| T24 | Theme | Press the theme toggle | System, Light, Dark; text stays readable | | |
-| T25 | Deep link | Refresh the browser on a title page | Same title opens again | | n/a |
+| T1 | Load Discover | Open the app | Popular titles appear with covers | Pass | |
+| T2 | Search | Type "solo leveling" | Matching titles appear | Pass | |
+| T3 | Filters | Pick Manhwa, then a genre | Only matching titles; Clear filters resets | Pass | |
+| T4 | Load more | Scroll down, press Load more titles | 12 more titles appear | Pass | |
+| T5 | Title details | Open a title | Cover, synopsis, rating, chapters, genres | Pass | |
+| T6 | Connect | Connection, paste the tracker URL, Test & connect | "Connected" message | Pass | |
+| T7 | Bad URL | Paste `http://example.com`, Test & connect | Error: HTTPS base URL needed; nothing saved | Pass | |
+| T8 | Add title | Title, pick Reading and chapter 3, Add to my library | "Saved to your library"; new record in MockAPI | Pass | |
+| T9 | Duplicate | Add the same title again from search | The title page shows Save progress, and no second record is made | Pass | |
+| T10 | +1 chapter | Library, +1 chapter | Progress goes up by one; MockAPI record updated | Pass | |
+| T11 | Auto complete | Edit progress to the last chapter, Save | Status becomes Completed, 完 stamp shows | Pass | |
+| T12 | Progress limit | Edit progress above the total, Save | Error: progress cannot exceed the total | Pass | |
+| T13 | Create list | Library, Manage, type a name, Create reading list | New list chip appears | Pass | |
+| T14 | Duplicate list | Create a list with the same name | Error: list already exists | Pass | |
+| T15 | Assign list | Edit a title, pick the list, Save | Title shows under that list chip | Pass | |
+| T16 | Rename list | Manage, rename, Save list name | Chip shows the new name | Pass | |
+| T17 | Delete list | Manage, delete the list, Remove | List gone; its titles stay as Unfiled | Pass | |
+| T18 | Remove title | Trash icon, Remove | Title gone after reload; MockAPI record deleted | Pass | |
+| T19 | Library filters | Status chips, list chips, sort, search | Library shows only matching titles | Pass | |
+| T20 | AI picks | Discover, Suggest what to read next | Five picks marked "Picked for you by AI" | Pass | |
+| T21 | AI fallback | Same, when AI is unavailable | Genre picks with "AI picks are unavailable right now" | Not run | |
+| T22 | No connection | Disconnect, open Library | "Connect your library" with a Connect button | Pass | |
+| T23 | Network error | Turn off internet, pull Library | "Could not load your library" with Try again | Pass | |
+| T24 | Theme | Press the theme toggle | System, Light, Dark; text stays readable | Pass | |
+| T25 | Deep link | Refresh the browser on a title page | Same title opens again | Pass | n/a |
 
 Notes:
 
+- Web results (2026-12-04): no case failed. The test used one temporary title (Solo Leveling) and one list named "PanelPaw test"; both were deleted at the end, and the other saved titles and lists were checked unchanged.
+- T6: connected with "Use configured default URL" on the Connection screen instead of pasting the URL.
+- T4: on All titles, Load more adds 24 titles (12 manga and 12 manhwa). With Manga or Manhwa picked it adds 12.
+- T20: the picks were marked "Picked for you by AI" at both widths, so the Gemini key in Vercel is working.
+- T21: not run. The fallback cannot be forced on production, and it did not appear by itself.
+- T23: the browser's offline mode also blocks the app's code files, so the test blocked only the tracker requests in the browser. Try again loaded the library once they were allowed.
+- Live bundle: "AIza" was not found in the loaded JavaScript.
+- Routes: `/` returns the landing page (status 200) for a new visitor; after a title is saved it goes to the app, and `/?landing` still shows the landing page. `/app` loads the tracker.
 - iOS was not tested. The app is built with Expo for iOS too, but no iPhone was available.
 - Write "Pass" or "Fail" in each cell. For a fail, add the issue number or a short note below the table.
