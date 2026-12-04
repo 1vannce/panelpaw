@@ -143,6 +143,7 @@ export default function LibraryScreen() {
           <Chip label="Unfiled" selected={listId === 'unfiled'} onPress={() => setListId('unfiled')} />
           {allLists.map((list) => <Chip key={list.id} label={list.name} selected={listId === list.id} onPress={() => setListId(list.id)} />)}
         </ScrollView>
+        {entries.isError && visible.length > 0 ? <Notice title="Could not refresh your library" message={'Showing the titles loaded earlier. ' + getErrorMessage(entries.error)} tone="error" actionLabel="Try again" onAction={refresh} /> : null}
         {lists.isError ? <Notice title="Lists could not load" message={getErrorMessage(lists.error)} tone="error" actionLabel="Retry lists" onAction={() => void lists.refetch()} /> : null}
         {error ? <Notice title="Change not saved" message={error} tone="error" /> : null}
         {notice ? <Text accessibilityLiveRegion="polite" style={styles.success}>{notice}</Text> : null}
