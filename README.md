@@ -2,6 +2,19 @@
 
 A Manga and Manhwa reading tracker built with React Native, Expo SDK 58, JavaScript, Expo Router, and TanStack Query. Search the public Kitsu catalog, open a title, save it to your library, track chapter progress and reading status, and organize titles into custom lists.
 
+**Live app:** https://panelpaw.vercel.app/app (landing page at https://panelpaw.vercel.app)
+
+## Documentation
+
+| Document | What it covers |
+|---|---|
+| [API flow walkthrough](docs/API_FLOW.md) | Which button calls which API endpoint, and where each piece of data comes from |
+| [System requirements](docs/SYSTEM_REQUIREMENTS.md) | Scope, user stories, use cases, functional and non-functional requirements, hardware and software |
+| [System design](docs/DESIGN.md) | Architecture diagram, data fields, screens, design choices |
+| [Testing results](docs/TESTING.md) | Automated test results and manual test cases |
+| [User guide](docs/USER_GUIDE.md) | How to use every feature |
+| [API setup](docs/API_SETUP.md) | MockAPI setup and the full REST contract |
+
 > **Project architecture:** [docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md) explains every folder in plain language, with comments, a request walkthrough, and a "where to find things" table.
 
 All saved entries and lists are read and written through an external REST API using Fetch. There is no local backend to run. Configure an account-owned MockAPI project with `entries` and `lists` resources for persistent tracker storage. The old public Beeceptor demo passed its expected November 10, 2026 cleanup date and may already be gone. [API setup and migration checklist](docs/API_SETUP.md).
@@ -114,7 +127,7 @@ panelpaw/
 |   |-- theme.js                   # Shared visual tokens
 |   `-- types.js                   # Reading status labels and values
 |-- tests/api.test.js              # API contract and validation tests
-|-- docs/API_SETUP.md              # Provider setup, schema, requests, walkthrough
+|-- docs/                         # API flow, requirements, design, testing, user guide, API setup
 |-- .env.example
 |-- app.json
 |-- package.json
