@@ -33,7 +33,7 @@ Run these on the live web app at https://panelpaw.vercel.app/app and on a real A
 
 Web browser and version: Chromium 159.0.8154.6 (Playwright 1.65.2, headless) on Windows 10, run on 2026-12-04 at desktop width (1366 px) and phone width (390 px, mobile emulation). Every web case below passed at both widths, except T21, which was not run. T6 and T23 were run in a changed form; see the notes.
 
-Android phone model and Android version: POCO M5 5G, HyperOS 4 (Android 17), with Expo Go for SDK 58, run on 2026-12-04. Every Android case below passed, except T21, which was not run, and T23, which showed a different message; see the notes.
+Android phone model and Android version: POCO M5 5G, HyperOS 4 (Android 17), with Expo Go for SDK 58, run on 2026-12-04. Every Android case below passed, except T21, which was not run, and T23, which was run in a changed form and showed a different message; see the notes.
 
 | ID | Test case | Steps | Expected result | Web | Android |
 |---|---|---|---|---|---|
@@ -59,7 +59,7 @@ Android phone model and Android version: POCO M5 5G, HyperOS 4 (Android 17), wit
 | T20 | AI picks | Discover, Suggest what to read next | Five picks marked "Picked for you by AI" | Pass | Pass |
 | T21 | AI fallback | Same, when AI is unavailable | Genre picks with "AI picks are unavailable right now" | Not run | Not run |
 | T22 | No connection | Disconnect, open Library | "Connect your library" with a Connect button | Pass | Pass |
-| T23 | Network error | Turn off internet, pull Library | "Could not load your library" with Try again | Pass (tracker blocked only) | Pass (changed) |
+| T23 | Network error | Turn off internet, pull Library | "Could not load your library" with Try again | Pass (tracker blocked only) | Changed (lists notice only, cached library) |
 | T24 | Theme | Press the theme toggle | System, Light, Dark; text stays readable | Pass | Pass |
 | T25 | Deep link | Refresh the browser on a title page | Same title opens again | Pass | n/a |
 
@@ -70,10 +70,10 @@ Notes:
 - T6: connected with "Use configured default URL" on the Connection screen instead of pasting the URL. The paste path is checked in the Android run.
 - T20: the picks were marked "Picked for you by AI" at both widths, so the Gemini key in Vercel is working.
 - T21: not run. The fallback cannot be forced on production, and it did not appear by itself.
-- T23: the browser's offline mode also blocks the app's code files, so the test blocked only the tracker requests in the browser. Try again loaded the library once they were allowed. A full offline check (airplane mode) is done in the Android run.
-- Android results (2026-12-04): no case failed. T6 was run by pasting the tracker URL by hand. T20 showed "Picked for you by AI". The temporary test title and the "PanelPaw test" list were deleted at the end.
-- T23 on Android: with the library already loaded, airplane mode and a pull to refresh kept the saved titles on screen and showed "Lists could not load" with Retry lists. "Could not load your library" with Try again appears only when no titles have loaded yet, which is the case the web run covered.
+- T23: the browser's offline mode also blocks the app's code files, so the test blocked only the tracker requests in the browser. Try again loaded the library once they were allowed. The Android airplane-mode run covered only the case where the library had already loaded; see the T23 Android note.
+- Android results (2026-12-04): no case was marked Fail. T6 was run by pasting the tracker URL by hand. T20 showed "Picked for you by AI". The temporary test title and the "PanelPaw test" list were deleted at the end.
+- T23 on Android: with the library already loaded, airplane mode and a pull to refresh kept the saved titles on screen and showed "Lists could not load" with Retry lists. "Could not load your library" with Try again appears only when no titles have loaded yet, which is the case the web run covered. A fresh start in airplane mode cannot be tested in Expo Go, because the app code itself loads over the network. Known limitation: when a refresh fails while titles are on screen, the app shows no notice that the titles may be out of date.
 - Live bundle: "AIza" was not found in the loaded JavaScript.
 - Routes: `/` returns the landing page (status 200) for a new visitor; after a title is saved it goes to the app, and `/?landing` still shows the landing page. `/app` loads the tracker.
 - iOS was not tested. The app is built with Expo for iOS too, but no iPhone was available.
-- Write "Pass", "Fail", or "Not run" in each cell, with a short qualifier when a case was run in a changed form. For a fail, add the issue number or a short note below the table.
+- Write "Pass", "Fail", "Changed", or "Not run" in each cell, with a short qualifier when a case was run in a changed form. For a fail, add the issue number or a short note below the table.
