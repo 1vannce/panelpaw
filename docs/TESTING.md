@@ -24,14 +24,16 @@ Other checks on the same run:
 
 | Check | Command | Result |
 |---|---|---|
-| Lint | `npm run lint` | 0 errors, 1 warning (a React hook dependency note in `TitleDetailsScreen.jsx`) |
+| Lint | `npm run lint` | 0 errors and 1 warning, a React hook dependency note in `TitleDetailsScreen.jsx` |
 | Web build | `npm run export:web` | Builds `dist/` with no errors |
 
 ## Manual test cases
 
-Run these on the live web app (https://panelpaw.vercel.app/app) and on a real Android phone with Expo Go. Fill in the result columns when each case is run.
+Run these on the live web app at https://panelpaw.vercel.app/app and on a real Android phone with Expo Go. Fill in the result columns when each case is run.
 
-Devices: Web on ________ (browser and version). Android phone ________ (model, Android version), Expo Go for SDK 58.
+Web browser and version: ________
+
+Android phone model and Android version: ________, with Expo Go for SDK 58.
 
 | ID | Test case | Steps | Expected result | Web | Android |
 |---|---|---|---|---|---|
@@ -43,7 +45,7 @@ Devices: Web on ________ (browser and version). Android phone ________ (model, A
 | T6 | Connect | Connection, paste the tracker URL, Test & connect | "Connected" message | | |
 | T7 | Bad URL | Paste `http://example.com`, Test & connect | Error: HTTPS base URL needed; nothing saved | | |
 | T8 | Add title | Title, pick Reading and chapter 3, Add to my library | "Saved to your library"; new record in MockAPI | | |
-| T9 | Duplicate | Add the same title again from search | Shows Save progress (already saved), no second record | | |
+| T9 | Duplicate | Add the same title again from search | The title page shows Save progress, and no second record is made | | |
 | T10 | +1 chapter | Library, +1 chapter | Progress goes up by one; MockAPI record updated | | |
 | T11 | Auto complete | Edit progress to the last chapter, Save | Status becomes Completed, 完 stamp shows | | |
 | T12 | Progress limit | Edit progress above the total, Save | Error: progress cannot exceed the total | | |
