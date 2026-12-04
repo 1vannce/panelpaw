@@ -4,7 +4,7 @@ PanelPaw reads catalog data from Kitsu. Your reading entries and custom lists li
 
 ## Migration status and required configuration
 
-The existing local `.env` still selects the historical public Beeceptor demo. It has been left unchanged to preserve local configuration. No replacement MockAPI endpoint has been provisioned or live-tested. The required value is:
+The migration is done. Since November 7, 2026 the project uses its own account-owned MockAPI project. The local `.env` and the Vercel environment variable point to it, production was redeployed, and the live app loads its data. The old Beeceptor library (one entry, no lists) was backed up outside the repository; MockAPI already held the newer data, so nothing was imported. Each device that used the old URL must reconnect once on the Connection screen. The setting is:
 
 ```dotenv
 # Paste the actual HTTPS project base URL from your MockAPI dashboard.
