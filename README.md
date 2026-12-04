@@ -1,31 +1,40 @@
 # PanelPaw
 
-A Manga and Manhwa reading tracker built with React Native, Expo SDK 58, JavaScript, Expo Router, and TanStack Query. Search the public Kitsu catalog, open a title, save it to your library, track chapter progress and reading status, and organize titles into custom lists.
+PanelPaw is a manga and manhwa reading tracker. You search the public Kitsu catalog, open a title, save it to your library, and track its chapter progress and reading status. You can also group titles into custom lists and ask for five suggestions of what to read next.
 
-**Live app:** https://panelpaw.vercel.app/app (landing page at https://panelpaw.vercel.app)
+The app uses Expo SDK 58, React Native 0.88, React 19, Expo Router and TanStack Query, in plain JavaScript. The same code runs on Android, iOS and the web.
+
+Live site: https://panelpaw.vercel.app (the landing page). The tracker app is at https://panelpaw.vercel.app/app.
 
 ## Documentation
 
 | Document | What it covers |
 |---|---|
-| [API flow walkthrough](docs/API_FLOW.md) | Which button calls which API endpoint, and where each piece of data comes from |
-| [System requirements](docs/SYSTEM_REQUIREMENTS.md) | Scope, user stories, use cases, functional and non-functional requirements, hardware and software |
-| [System design](docs/DESIGN.md) | Architecture diagram, data fields, screens, design choices |
-| [Testing results](docs/TESTING.md) | Automated test results and manual test cases |
-| [User guide](docs/USER_GUIDE.md) | How to use every feature |
-| [API setup](docs/API_SETUP.md) | MockAPI setup and the full REST contract |
+| [Project structure](docs/PROJECT_STRUCTURE.md) | What each folder holds, with a walkthrough of one request |
+| [API flow](docs/API_FLOW.md) | Which button calls which API endpoint, and where each piece of data comes from |
+| [System requirements](docs/SYSTEM_REQUIREMENTS.md) | Scope, user stories, use cases, functional and non-functional requirements |
+| [System design](docs/DESIGN.md) | Architecture diagram, data fields, screens and design choices |
+| [Testing results](docs/TESTING.md) | Automated test results and manual test cases on web and Android |
+| [User guide](docs/USER_GUIDE.md) | How to use each feature |
+| [API setup](docs/API_SETUP.md) | MockAPI setup, the full REST contract, and moving off the old demo endpoint |
 
-> **Project architecture:** [docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md) explains every folder in plain language, with comments, a request walkthrough, and a "where to find things" table.
+## How the data flows
 
-All saved entries and lists are read and written through an external REST API using Fetch. There is no local backend to run. Configure an account-owned MockAPI project with `entries` and `lists` resources for persistent tracker storage. The old public Beeceptor demo passed its expected November 10, 2026 cleanup date and may already be gone. [API setup and migration checklist](docs/API_SETUP.md).
+The app has no database of its own. It talks to three services:
 
-## Run the delivered project
+| Data | Source | Access |
+|---|---|---|
+| Catalog: titles, covers, chapters, genres | Public Kitsu API (`https://kitsu.app/api/edge`) | Read only |
+| Your library: saved titles, progress, status, custom lists | A MockAPI project you connect, with `/entries` and `/lists` | Read and write |
+| What to read next | PanelPaw's own Vercel function at `/api/recommend`, which asks Google Gemini | Read only |
 
-Use Node.js **22.13+ (22.x), 24.3+ (24.x), or 26+** and npm. This project uses Expo SDK 58 with React Native 0.88 and React 19.3.0. Exact installed versions are recorded in `package-lock.json`.
+The device stores only the tracker URL you chose and your theme setting. Entries and lists always come from the tracker API. If the API fails, the app shows the error and never falls back to local copies.
 
-Before installing or updating dependencies, stop this project's running Expo server with Ctrl+C. On Windows, a running server can lock native files and cause `npm ci` to fail after partially removing `node_modules`.
+The old anonymous Beeceptor demo endpoint passed its expected cleanup date of November 10, 2026, and may be gone. Use your own MockAPI project instead. The [API setup guide](docs/API_SETUP.md) has the steps.
 
-From the original current directory, enter the new, independent app folder:
+## Run the app
+
+Use Node.js 22.13+ (22.x), 24.3+ (24.x) or 26+, and npm. Stop any running Expo server first: on Windows it locks native files, and `npm ci` can fail halfway.
 
 ```powershell
 cd panelpaw
@@ -33,210 +42,147 @@ npm ci
 npm start
 ```
 
-Open the development URL with a compatible Expo Go client, or use an Android emulator. Keep your phone and development computer on the same network. Platform shortcuts:
+Scan the QR code with an Expo Go build that supports SDK 58, and keep the phone on the same network as the computer. To open one platform directly:
 
 ```powershell
-npm run android
 npm run web
+npm run android
+npm run ios   # macOS with an iOS simulator only
 ```
 
-After updating dependencies, stop the previous Expo server and run `npx expo start --clear`, then scan the new QR code with an Expo Go client that supports SDK 58. If Metro reports a missing `react-native/asset-registry` module, run `npx expo install --check`: Expo and React Native must use compatible SDK versions. Use `npx expo install --fix` to align them rather than upgrading only `expo`.
+The project uses the Expo managed workflow, so it has no `android/` or `ios/` folders. Catalog browsing works as soon as you are online. Saving titles needs a tracker connection; see below.
 
-On macOS with an iOS simulator installed:
-
-```sh
-npm run ios
-```
-
-The project uses the Expo managed workflow. Native `android/` and `ios/` project directories are not needed to run it. Catalog browsing works immediately with an internet connection. Configure a tracker through the Connection screen or the environment setting below. The historical Beeceptor URL is ignored as a build default; existing saved connections remain available for migration.
-
-## Deploy the web app to Vercel
-
-Import this GitHub repository into Vercel, keep the root directory at the repository root, and select **Other** as the framework preset. The included `vercel.json` sets `npm ci` as the install command, `npm run export:web` as the build command, and `dist` as the output directory. Its rewrite lets Expo Router handle direct links and page refreshes, including `/library`, `/connection`, and `/title/123`.
-
-Use a supported Node.js version listed above. To connect the deployed app to a tracker by default, add `EXPO_PUBLIC_TRACKER_API_URL` in the Vercel project's environment variables before deploying. This is a public HTTPS API base URL, without `/entries` or `/lists`. Without it, readers can configure their endpoint from the app's Connection screen. Changes to this environment variable require a new deployment because Expo embeds it during the build. The local `.env` is excluded from Git and CLI uploads.
-
-Alternatively, deploy from this directory with Vercel CLI:
-
-```powershell
-npx vercel login
-npx vercel --prod
-```
-
-## Move off the public demo
-
-The original anonymous Beeceptor endpoint was created on October 11, 2026. Its documented 30-day unclaimed retention put expected cleanup around **November 10, 2026**, which has passed; whether the endpoint still exists has not been verified. [Provider retention policy](https://beeceptor.com/pricing/).
-
-Migration preparation leaves existing `.env` files and credentials unchanged. Supply your actual MockAPI **HTTPS project base URL**, including its configured prefix but excluding `/entries` and `/lists`. The blank setting in `.env.example` is the configuration placeholder. Follow the [backup and cutover steps](docs/API_SETUP.md#migrate-the-existing-library) before changing connections: switching URLs does not copy records.
+After you change dependencies or `.env`, restart with `npx expo start --clear`. If Metro reports a missing `react-native/asset-registry` module, run `npx expo install --check`, then `npx expo install --fix` to align the versions with the SDK.
 
 ## Connect your own tracker
 
-1. Follow [API_SETUP.md](docs/API_SETUP.md) to create the two top-level resources, `entries` and `lists`, in your MockAPI project.
-2. Open the app's **Connection** screen and paste your provider's HTTPS base URL.
-3. Connect. The app checks GET `/entries` and GET `/lists` before saving the URL preference.
-4. Search for a title, open its details, save it, and inspect the new record in your API dashboard.
+1. Follow [API_SETUP.md](docs/API_SETUP.md) to create the `entries` and `lists` resources in a MockAPI project.
+2. Open the app's Connection screen and paste the project's HTTPS base URL, without `/entries` or `/lists`.
+3. Tap Test & connect. The app calls GET `/entries` and GET `/lists` and saves the URL only if both pass.
+4. Save a title, then check the new record in your MockAPI dashboard.
 
-Alternatively, on a fresh copy without `.env`, configure the URL before starting Expo:
+To set a default URL for a fresh copy, create `.env` from the example:
 
 ```powershell
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Edit `.env` using the exact base URL from your provider:
+Then set the variable to your project's URL:
 
 ```dotenv
 EXPO_PUBLIC_TRACKER_API_URL=https://YOUR_PROJECT.mockapi.io/api/v1
 ```
 
-Replace the entire example with the exact dashboard URL; the app rejects the literal placeholder. Then stop the running Expo process and run `npx expo start --clear` to refresh Metro's transformed environment values. For Vercel, update the same public variable and redeploy. The in-app saved connection takes precedence over this environment value, including an explicit disconnect. On each existing device/browser, select **Use configured default URL** (when available), then **Test & connect**, or paste the new URL manually. Both collections must pass validation before the saved preference changes.
+The app rejects the literal placeholder. A URL saved on the Connection screen wins over this default, and so does an explicit disconnect. Changing URLs does not copy any records, so follow the [backup and cutover steps](docs/API_SETUP.md#migrate-the-existing-library) before you switch.
 
-Only the endpoint preference is persisted on the device. Entries and lists come from the API, with temporary in-memory caching for the current session. The app never substitutes local saved records when the API is unavailable.
+## Deploy to Vercel
 
-## Project structure
+One Vercel project serves everything from the repository root:
 
-For a folder-by-folder explanation of how the app is organized, see [`docs/PROJECT_STRUCTURE.md`](docs/PROJECT_STRUCTURE.md).
+| Path | What it serves | Source |
+|---|---|---|
+| `/` | Landing page (Next.js static export) | `site/` |
+| `/app` | The tracker app (Expo web export) | `app/`, `src/` |
+| `/api/recommend` | AI suggestions (serverless function) | `api/` |
 
-```text
-panelpaw/
-|-- app/
-|   |-- _layout.jsx                 # Providers and root stack
-|   |-- (tabs)/
-|   |   |-- _layout.jsx             # Discover and Library tabs
-|   |   |-- index.jsx               # Home/Search route
-|   |   `-- library.jsx             # User Tracker Library route
-|   |-- title/[id].jsx              # Title Details route
-|   `-- connection.jsx              # External API connection route
-|-- src/
-|   |-- api/
-|   |   |-- http.js                 # Fetch, JSON/errors, timeouts, retry policy
-|   |   |-- catalog.js              # Kitsu queries and response mapping
-|   |   `-- tracker.js              # Entry/list REST operations and validation
-|   |-- components/ui.jsx          # Shared UI primitives
-|   |-- hooks/
-|   |   |-- useCatalog.js           # Catalog pagination and title queries
-|   |   `-- useTracker.js           # Remote library/list queries and mutations
-|   |-- providers/
-|   |   |-- AppProviders.jsx        # Query cache and safe-area context
-|   |   `-- ConnectionProvider.jsx  # Endpoint preference and connection state
-|   |-- screens/
-|   |   |-- HomeScreen.jsx
-|   |   |-- TitleDetailsScreen.jsx
-|   |   |-- LibraryScreen.jsx
-|   |   `-- ConnectionScreen.jsx
-|   |-- config.js                  # Endpoint normalization and storage key
-|   |-- theme.js                   # Shared visual tokens
-|   `-- types.js                   # Reading status labels and values
-|-- tests/api.test.js              # API contract and validation tests
-|-- docs/                         # API flow, requirements, design, testing, user guide, API setup
-|-- .env.example
-|-- app.json
-|-- package.json
-`-- package-lock.json
-```
+`vercel.json` sets `npm ci` as the install command, `npm run build:web` as the build command, and `dist` as the output folder. `scripts/build-web.mjs` builds the app into `dist/app` with the `/app` base URL, then builds `site/` and copies it to the root of `dist/`. `vercel.json` also rewrites `/app/*` to the app, so direct links and refreshes work, and redirects the old paths `/library`, `/connection` and `/title/:id` to their `/app` versions.
 
-## Implementation walkthrough
+Set these environment variables in the Vercel project:
 
-### 1. Define the models and API boundary
+| Variable | Needed for | Notes |
+|---|---|---|
+| `EXPO_PUBLIC_TRACKER_API_URL` | A default tracker | Public. Expo puts it in the bundle at build time, so redeploy after you change it. |
+| `GEMINI_API_KEY` | AI suggestions | Secret. Only the serverless function reads it; it never reaches the app. Without it, suggestions use the genre fallback. |
 
-Start with [src/types.js](src/types.js) for the reading status labels and values. A normalized catalog title contains its catalog metadata; a tracker entry adds the provider's record ID, status, chapter progress, and optional list membership; a reading list is a named collection. The API modules validate these objects at runtime.
+The landing page sends a returning browser straight to `/app`. The app sets the `panelpaw:used` flag in local storage after the first saved title. Open `/?landing` to see the landing page anyway.
 
-The tracker uses these reading statuses:
+## Features
 
-| Stored value | Display label |
-| --- | --- |
+### Discover
+
+The Discover tab shows popular titles, then search results as you type. You can filter by All, Manga or Manhwa and by genre. Results load page by page, and each screen has loading, empty and retry states. The app spaces Kitsu requests about 1.05 seconds apart.
+
+When you have saved titles, Discover also shows a "What to read next" panel. The app sends only the titles, statuses and formats in your library to `/api/recommend`. The function asks Gemini for five titles, and the app looks each one up on Kitsu. If the AI call fails, or fewer than three picks match Kitsu, the panel shows titles from your most common genre instead and says so.
+
+### Title details
+
+The details screen shows the cover, format, score, chapter count, genres and synopsis. From there you save the title, or edit its chapter progress, reading status and custom list.
+
+### Library
+
+The Library tab lists your saved titles with a progress bar. You can filter by status and custom list, sort them, and add one chapter with the +1 button. Before a +1 would reach the saved total, the app reads a fresh total from Kitsu. Reaching the last chapter marks the title Completed. You can also create, rename and delete custom lists. Deleting a list keeps its titles in the library.
+
+### Look and feel
+
+The palette is black, white and gray, with one hanko red accent for focus, progress, links and labels. Light and dark modes switch with a System, Light or Dark toggle on the Library and Connection screens. Text uses the bundled Geist Sans font. Motion uses Reanimated and respects the system's reduce motion setting. On Android and iOS, the +1 button gives haptic feedback.
+
+## Data rules
+
+| Stored value | Label |
+|---|---|
 | `reading` | Reading |
 | `planned` | Want to read |
 | `completed` | Completed |
 | `on_hold` | On hold |
 | `dropped` | Dropped |
 
-Chapter progress must be a nonnegative whole number. If a total is known, progress cannot exceed it. Unknown totals stay `null`, so ongoing titles can continue to gain chapters. A custom list is independent of reading status; a title has at most one custom list.
+Chapter progress is a whole number of 0 or more. When the total is known, progress cannot go past it. An unknown total stays `null`, so an ongoing title can keep gaining chapters. A title belongs to at most one custom list.
 
-[src/api/http.js](src/api/http.js) centralizes Fetch. It checks HTTP status, parses JSON, supports abort signals, limits request time, and returns readable errors. GET requests may retry once for temporary failures. Writes are never retried automatically because an interrupted response can hide a successful server write.
+All tracker requests go through `src/api/tracker.js` and `src/api/http.js`. Reads may retry once after a temporary failure. Writes never retry, because a lost response can hide a write that succeeded. List deletion takes several requests and is not atomic on MockAPI. If it stops partway, refresh and try again.
 
-[src/api/catalog.js](src/api/catalog.js) reads Kitsu JSON:API data from `https://kitsu.app/api/edge`, sending `Accept: application/vnd.api+json`. Search uses `/manga` with `filter[text]`, `filter[subtype]`, offset pagination, and `include=categories`; details use `/manga/:id?include=categories`. The All filter merges manga and manhwa requests with separate cursors, promoting exact title matches before prefix and contained matches. Requests are spaced about 1.05 seconds apart as a courtesy, without assuming a provider rate-limit guarantee. IDs in routes and saved entries are numeric Kitsu manga IDs. [Kitsu API reference](https://kitsu.docs.apiary.io/).
+## Project structure
 
-[src/api/tracker.js](src/api/tracker.js) handles all persistent data operations against the connected base URL. Create uses POST, reads use GET, edits use PUT with the full record, and removal uses DELETE. Both `/entries` and `/lists` have complete CRUD support. Exact payloads and endpoint examples are in [the API guide](docs/API_SETUP.md#rest-contract).
+[docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md) explains each folder in more detail.
 
-### 2. Add providers and query hooks
-
-[AppProviders.jsx](src/providers/AppProviders.jsx) owns one QueryClient and the safe-area provider. [ConnectionProvider.jsx](src/providers/ConnectionProvider.jsx) loads the endpoint preference and exposes connection state. No secret credentials are bundled into the app.
-
-[useCatalog.js](src/hooks/useCatalog.js) exposes `useCatalog` for paginated results and `useTitle` for a selected title. [useTracker.js](src/hooks/useTracker.js) exposes `useEntries`, `useLists`, and `useTrackerMutations`. Screens read server state from these hooks rather than copying it into a second global store. Local React state is reserved for search inputs, filters, and form drafts.
-
-Settled mutations invalidate the affected remote queries, including failures that may have partially committed remotely. Pending actions are disabled, and failures remain visible instead of displaying false success. Endpoint-specific query keys keep one connection's data separate from another's.
-
-### 3. Build Home / Search
-
-Route: [app/(tabs)/index.jsx](app/%28tabs%29/index.jsx). Complete component: [HomeScreen.jsx](src/screens/HomeScreen.jsx).
-
-1. Keep the search text, All/Manga/Manhwa filter, and selected genre in component state. The Genres button shows or hides the genre navigation; All genres removes only the genre restriction, while Clear filters resets search, format, and genre.
-2. Debounce input before passing it to `useCatalog`. Genre buttons use Kitsu's `filter[categories]` with category slugs. Search, format, and genre share a query key so changing any filter starts at the first page; subsequent pages retain all active filters.
-3. Display popular catalog titles before a search and matching results afterward.
-4. Render covers and metadata in a responsive catalog grid. Expose loading, empty-result, pagination, and retry states.
-5. Navigate to `/title/{id}` when a title is selected. Keep IDs in the route and retrieve current details through the catalog API.
-
-### 4. Build Title Details
-
-Route: [app/title/[id].jsx](app/title/%5Bid%5D.jsx). Complete component: [TitleDetailsScreen.jsx](src/screens/TitleDetailsScreen.jsx).
-
-1. Read and validate the route's title ID, then request details with `useTitle`.
-2. Show its cover, format, score, chapter count when known, genres, and synopsis. Author information is optional; the current Kitsu adapter leaves it empty when not supplied.
-3. Check `useEntries` for an existing entry matching the catalog ID.
-4. Save a new entry through POST `/entries`, or edit the existing entry's chapters, reading status, and custom list through PUT `/entries/:id`.
-5. Offer a link to the library, where saved titles can be removed. If the tracker is not configured, direct the reader to Connection.
-
-The external tracker stores a small title snapshot so library cards remain useful without requesting full catalog details for every saved entry.
-
-### 5. Build User Tracker Library
-
-Route: [app/(tabs)/library.jsx](app/%28tabs%29/library.jsx). Complete component: [LibraryScreen.jsx](src/screens/LibraryScreen.jsx).
-
-1. Fetch entries and custom lists with `useEntries` and `useLists`.
-2. Derive visible entries from the selected status, custom list, and local search/filter state.
-3. Display progress, offer quick chapter updates and an edit dialog, and confirm title removal before DELETE `/entries/:id`. Open details for catalog information and the full editor.
-4. Create and rename custom lists through POST/PUT `/lists`.
-5. Delete a custom list by first clearing its entries' `listId`, then deleting the list. Saved titles remain in the library.
-6. Provide refresh, loading, empty-library, and API-error states so an unavailable service is distinguishable from an empty library.
-
-List deletion spans multiple REST calls. It is not atomic on these mock services; partially completed changes can be refreshed and retried. The guide explains this limitation and the API requirements for a production service.
-
-### 6. Connect navigation and shared UI
-
-[app/_layout.jsx](app/_layout.jsx) wraps the stack with providers. The tab layout keeps discovery and library access available, while details and connection have their own stack routes. [theme.js](src/theme.js) and [ui.jsx](src/components/ui.jsx) keep colors, spacing, typography, buttons, inputs, cards, and feedback consistent across screens.
-
-The UI uses a black-and-white palette with neutral grays, locally bundled Geist Sans typography, simple borders, and a responsive cover grid. The type hierarchy and controls take cues from the [Geist design system](https://vercel.com/geist/typography); book covers retain their original artwork. Font files and their SIL Open Font License are in `assets/fonts/`, loaded through the existing `expo-font` dependency. Discover, Library, title details, Connection, and the editing dialogs share the same controls. Safe areas, scrollable content, visible pending/error states, and descriptive action labels remain in place. The catalog and library are separate screens so a slow catalog response does not prevent access to the tracker controls.
-
-## Checks
-
-Run these from `panelpaw`:
-
-```powershell
-npm test
-npx expo install --check
-npx expo-doctor
-npx expo export --platform all
+```text
+panelpaw/
+|-- app/                          # Expo Router routes, each a one-line wrapper
+|   |-- _layout.jsx               # Providers and the root stack
+|   |-- (tabs)/                   # Discover (index.jsx) and Library (library.jsx) tabs
+|   |-- title/[id].jsx            # Title details
+|   `-- connection.jsx            # Tracker connection and settings
+|-- src/
+|   |-- screens/                  # Home, TitleDetails, Library and Connection screens
+|   |-- api/                      # http.js, catalog.js (Kitsu), tracker.js (MockAPI), recommend.js
+|   |-- hooks/                    # useCatalog.js, useTracker.js, useRecommend.js (TanStack Query)
+|   |-- providers/                # Query cache, connection state, ThemeProvider (light and dark)
+|   |-- components/               # ui.jsx primitives and RecommendPanel.jsx
+|   |-- config.js                 # Tracker URL clean-up and default
+|   |-- theme.js                  # Palettes, spacing and fonts
+|   |-- types.js                  # Reading statuses and progress rules
+|   |-- library.js                # Library sort and continue-reading
+|   |-- increment.js              # The +1 chapter action
+|   |-- recommend.js              # Genre fallback and pick helpers
+|   |-- usage.js                  # Web flag that skips the landing page
+|   `-- haptics.js                # Native haptic feedback
+|-- api/                          # Vercel function for /api/recommend (_lib.js holds the helpers)
+|-- site/                         # Next.js landing page, with its own package.json
+|-- scripts/build-web.mjs         # Combined web build into dist/
+|-- tests/                        # Node test runner tests
+|-- docs/                         # Requirements, design, API, testing and user docs
+|-- assets/                       # Logo, icons and Geist fonts
+|-- .github/workflows/ci.yml      # Lint and tests on each pull request and push to main
+|-- app.json, app.config.js       # Expo settings; app.config.js sets the /app base URL for the web build
+|-- vercel.json                   # Vercel build, redirects, rewrites and security headers
+`-- .env.example                  # EXPO_PUBLIC_TRACKER_API_URL placeholder
 ```
 
-Verification recorded for the original version (written in TypeScript; the project is now plain JavaScript) on October 11, 2026: TypeScript passes, all 14 API tests pass, Expo dependency validation passes, and Expo Doctor passes all 21 checks. Production exports succeed for Android, iOS, and web. A phone-sized browser check verified live catalog search, title details, saving a title, chapter updates, and confirmed removal with no runtime console errors. A separate real Beeceptor check verified entry and list CRUD, including preserving titles when deleting a list; all temporary verification records were removed.
+## Commands
 
-The automated API tests use controlled Fetch responses and do not touch the public endpoint. Android/iOS bundles were compiled; interaction on a physical native device or simulator was not verified here. Follow [the manual verification sequence](docs/API_SETUP.md#manual-verification) for device testing or a replacement provider.
+| Command | What it does |
+|---|---|
+| `npm start` | Start the Expo dev server |
+| `npm run web`, `npm run android`, `npm run ios` | Start Expo and open one platform |
+| `npm test` | Run the tests in `tests/` |
+| `npm run lint` | Run ESLint |
+| `npm run export:web` | Build only the app into `dist/`, served at `/` |
+| `npm run build:web` | Build the landing page at `/` and the app at `/app` into `dist/`, as Vercel does |
+| `npm run site:dev` | Run the landing page dev server on port 3001 (run `npm --prefix site ci` first) |
+| `npx expo install --check` | Check that dependency versions match SDK 58 |
+| `npx expo-doctor` | Check the Expo project setup |
 
-## Recreate the dependency setup
+GitHub Actions runs `npm run lint` and `npm test` on every pull request and every push to `main`. The latest results, including manual tests on web and an Android phone, are in [docs/TESTING.md](docs/TESTING.md).
 
-The delivered project is ready to use with `npm ci`. For a separate fresh implementation, create an Expo JavaScript project with [create-expo-app](https://docs.expo.dev/more/create-expo/), then target SDK 58 and install compatible managed libraries:
+## Limits
 
-```powershell
-npx create-expo-app@latest panelpaw-fresh --template blank
-cd panelpaw-fresh
-npm install expo@~58.0.20
-npx expo install --fix
-npx expo install expo-router expo-constants expo-font expo-linking expo-status-bar react-native-safe-area-context react-native-screens react-native-gesture-handler react-native-reanimated react-native-worklets @react-native-async-storage/async-storage @expo/vector-icons react-dom react-native-web
-npm install @tanstack/react-query@^5
-```
-
-Copy this project's `app/`, `src/`, `tests/`, `app.json`, and `.env.example` into that new project. Set `package.json`'s `main` to `expo-router/entry`, set `type` to `module`, and copy its scripts from this project. The blank template's `App.js` and `index.js` are no longer entry points and can be removed. Run the checks above. For identical dependency versions, use this project's `package.json` and lockfile together, followed by `npm ci`.
-
-## Demo scope
-
-The free tracker endpoint is a shared public demo library, not an authenticated user account. Keep it dedicated to this project and use non-sensitive test data. The app guards form inputs and ordinary duplicate saves, but a real multi-user service must enforce authentication, ownership, uniqueness, concurrent updates, and list transactions on its external API. The included Beeceptor endpoint is a public demonstration; no private account or paid service was created.
+The tracker is a MockAPI project, not a user account. Anyone with its URL can read and change it, so keep only test data there. The app checks form input and blocks ordinary duplicate saves. A real multi-user service would also need login, ownership checks, unique entries, safe concurrent updates and atomic list changes on the server.
