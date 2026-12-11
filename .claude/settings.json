@@ -1,0 +1,17 @@
+{
+  "attribution": { "commit": "", "pr": "" },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/stop-checks.mjs"],
+            "timeout": 300
+          }
+        ]
+      }
+    ]
+  }
+}
