@@ -10,7 +10,9 @@ test-results/
 
 .playwright-cli/
 .playwright-mcp/
-.claude/
+.claude/*
+!.claude/settings.json
+!.claude/hooks/
 output/
 .vercel/
 site/.next/
