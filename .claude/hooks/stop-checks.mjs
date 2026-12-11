@@ -27,9 +27,11 @@ const base = git("merge-base", "HEAD", "origin/main").trim() || "HEAD";
 const diff = git("diff", base);
 const tracked = git("diff", "--name-only", base).split("\n");
 const untracked = git("ls-files", "--others", "--exclude-standard").split("\n");
-const changed = [...new Set([...tracked, ...untracked])].filter((f) => f && existsSync(join(root, f)));
-const code = changed.filter((f) => /\.(ts|tsx|js|jsx|mjs|cjs)$/.test(f));
-if (code.length === 0 && !changed.some((f) => /(^|\/)package(-lock)?\.json$/.test(f))) process.exit(0);
+const all = [...new Set([...tracked, ...untracked])].filter(Boolean); // includes deleted files
+const isCode = (f) => /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$/.test(f);
+const isConfig = (f) => /(^|\/)(package(-lock)?\.json|tsconfig[^/]*\.json|[^/]+\.prisma)$/.test(f);
+if (!all.some((f) => isCode(f) || isConfig(f))) process.exit(0);
+const code = all.filter((f) => isCode(f) && existsSync(join(root, f))); // lint only files that still exist
 
 const stateFile = join(tmpdir(), `claude-stop-checks-${hash(root)}.json`);
 const state = existsSync(stateFile) ? JSON.parse(readFileSync(stateFile, "utf8")) : {};
