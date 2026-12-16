@@ -41,6 +41,8 @@ export default function LibraryScreen() {
   const busy = saving || actions.addEntry.isPending || actions.updateEntry.isPending || actions.removeEntry.isPending ||
   actions.addList.isPending || actions.renameList.isPending || actions.removeList.isPending;
   const allEntries = entries.data ?? [];
+  // Until entries load (or when the first load fails), counts are unknown, not zero.
+  const entriesLoaded = entries.data !== undefined;
   const allLists = lists.data ?? [];
   const selectedList = allLists.find((list) => list.id === listId);
   const visible = sortEntries(allEntries.filter((entry) => (status === 'all' || entry.status === status) && (
@@ -125,7 +127,7 @@ export default function LibraryScreen() {
         ['READING', allEntries.filter((entry) => entry.status === 'reading').length, 'bookmark-outline'],
         ['CHAPTERS', allEntries.reduce((sum, entry) => sum + entry.progress, 0), 'layers-outline']].
         map(([label, count, icon]) => <View key={String(label)} style={styles.stat}>
-          <Ionicons name={icon} size={19} color={colors.accent} /><Text style={styles.statNumber}>{count}</Text><Text style={styles.statLabel}>{label}</Text>
+          <Ionicons name={icon} size={19} color={colors.accent} /><Text style={styles.statNumber}>{entriesLoaded ? count : '–'}</Text><Text style={styles.statLabel}>{label}</Text>
         </View>)}</View>
         <View style={styles.search}><Ionicons name="search-outline" size={20} color={colors.muted} />
           <TextInput accessibilityLabel="Search saved titles" value={query} onChangeText={setQuery} placeholder="Search saved titles" placeholderTextColor={colors.muted} style={styles.searchInput} /></View>
@@ -147,7 +149,7 @@ export default function LibraryScreen() {
         {lists.isError ? <Notice title="Lists could not load" message={getErrorMessage(lists.error)} tone="error" actionLabel="Retry lists" onAction={() => void lists.refetch()} /> : null}
         {error ? <Notice title="Change not saved" message={error} tone="error" /> : null}
         {notice ? <Text accessibilityLiveRegion="polite" style={styles.success}>{notice}</Text> : null}
-        <SectionHeading title={selectedList?.name ?? 'On your shelf'} subtitle={visible.length + (visible.length === 1 ? ' saved title' : ' saved titles')} />
+        <SectionHeading title={selectedList?.name ?? 'On your shelf'} subtitle={entriesLoaded ? visible.length + (visible.length === 1 ? ' saved title' : ' saved titles') : undefined} />
       </>}
   </View>;
 
