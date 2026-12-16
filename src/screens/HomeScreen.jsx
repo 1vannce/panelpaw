@@ -96,7 +96,7 @@ function ContinueRail() {
             </View>
           </>}
         </Pressable>
-        <ProgressBar value={entry.progress} max={entry.totalChapters} />
+        <ProgressBar value={entry.progress} max={entry.totalChapters} label={`${entry.title} reading progress`} />
         <Button label="+1 chapter" variant="secondary" disabled={updateEntry.isPending || (entry.totalChapters !== null && entry.progress >= entry.totalChapters)} onPress={() => void plusOne(entry)} />
       </View>)}
     </ScrollView>

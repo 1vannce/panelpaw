@@ -171,7 +171,7 @@ export default function LibraryScreen() {
           <Text style={styles.format}>{item.format.toUpperCase()} · {STATUS_LABELS[item.status]}</Text>
           <Pressable accessibilityRole="button" onPress={() => router.push('/title/' + item.mangaId)}><Text numberOfLines={2} style={styles.title}>{item.title}</Text></Pressable>
           <Text style={styles.body}>Chapter {item.progress}{item.totalChapters !== null ? ' / ' + item.totalChapters : ' · ongoing length'}</Text>
-          <ProgressBar value={item.progress} max={item.totalChapters} />
+          <ProgressBar value={item.progress} max={item.totalChapters} label={item.title + ' reading progress'} />
           <View style={styles.entryActions}>
             <Button label="+1 chapter" variant="secondary" disabled={busy || item.totalChapters !== null && item.progress >= item.totalChapters} onPress={() => void increment(item)} />
             <IconButton name="create-outline" disabled={busy} label={'Edit ' + item.title} onPress={() => openEditor(item)} />
