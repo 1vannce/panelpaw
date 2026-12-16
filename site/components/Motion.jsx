@@ -122,6 +122,8 @@ function init(gsap, ScrollTrigger, Lenis) {
       disc.classList.add('is-pinned');
       const viewport = disc.querySelector('.disc-viewport');
       const strip = disc.querySelector('.disc-strip');
+      // Pinned, the page scroll moves the strip, so the viewport is not a scroll stop.
+      viewport.setAttribute('tabindex', '-1');
       const distance = () => {
         const cs = getComputedStyle(viewport);
         return Math.max(0, strip.scrollWidth - (viewport.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)));
@@ -131,7 +133,7 @@ function init(gsap, ScrollTrigger, Lenis) {
         scrollTrigger: { trigger: disc, start: 'top top', end: () => `+=${distance()}`, pin: true, scrub: 0.6, invalidateOnRefresh: true }
       });
 
-      return () => { setProgress(REST); disc.classList.remove('is-pinned'); };
+      return () => { setProgress(REST); disc.classList.remove('is-pinned'); viewport.setAttribute('tabindex', '0'); };
     });
 
     // ---- Discover: type the search query once ----
