@@ -166,7 +166,8 @@ function Discover() {
         <h2 id="discover-title">Discover reads right to left, like a manga.</h2>
         <p>Search the Kitsu catalog for any manga or manhwa, open a title, and save it to your library.</p>
       </div>
-      <div className="disc-viewport">
+      {/* Focusable so keyboard users can scroll the strip; Motion removes it from the tab order while the strip is pinned. */}
+      <div className="disc-viewport" tabIndex={0} role="region" aria-label="Sample search results, scroll sideways">
         <ol className="disc-strip" aria-label="Sample search results, in reading order">
           <li className="disc-card disc-search">
             <span className="label muted">Panel 00 · Search</span>

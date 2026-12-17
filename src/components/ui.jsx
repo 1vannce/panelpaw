@@ -98,14 +98,14 @@ function Stamp({ size, animate }) {
 }
 
 // Chapter progress. Animates when the value changes, not on first render.
-export function ProgressBar({ value, max }) {
+export function ProgressBar({ value, max, label = 'Reading progress' }) {
   const { styles } = useThemed(makeStyles);
   const pct = max ? Math.min(100, value / max * 100) : 0;
   const width = useSharedValue(pct);
   useEffect(() => { width.value = withTiming(pct, { duration: 450, easing: Easing.out(Easing.cubic) }); }, [pct, width]);
   const fill = useAnimatedStyle(() => ({ width: `${width.value}%` }));
   // aria-value* is what react-native-web renders; accessibilityValue covers older native paths.
-  return <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, ...(max !== null ? { max } : {}), now: value }}
+  return <View accessibilityRole="progressbar" accessibilityLabel={label} aria-label={label} accessibilityValue={{ min: 0, ...(max !== null ? { max } : {}), now: value }}
     aria-valuemin={0} aria-valuemax={max ?? undefined} aria-valuenow={value} style={styles.progressTrack}>
     <Animated.View style={[styles.progressFill, fill]} />
   </View>;
@@ -122,7 +122,8 @@ export function ScreenEnter({ children }) {
     y.value = withSequence(withTiming(14, { duration: 0 }), withTiming(0, { duration: 340, easing: Easing.out(Easing.cubic) }));
   }, [reduce, opacity, y]));
   const style = useAnimatedStyle(() => ({ opacity: opacity.value, transform: [{ translateY: y.value }] }));
-  return <Animated.View style={[{ flex: 1 }, style]}>{children}</Animated.View>;
+  // role="main" gives each screen one main landmark (react-native-web renders <main>).
+  return <Animated.View role="main" style={[{ flex: 1 }, style]}>{children}</Animated.View>;
 }
 
 // Page title set in a comic panel: heavy ink border, hard shadow, screentone strip.
